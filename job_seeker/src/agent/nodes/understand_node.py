@@ -4,8 +4,9 @@ import json
 import re
 
 from langchain_core.messages import SystemMessage
-from langchain_mistralai import ChatMistralAI
+from langchain_core.language_models.chat_models import BaseChatModel
 
+from src.agent.llm.factory import build_chat_model
 from src.agent.llm.retry import ainvoke_with_retry
 from src.retrieval._filters import normalize_work_modes
 from src.agent.memory.keywords import enrich_parsed_query_for_retrieval
@@ -15,12 +16,11 @@ from src.agent.memory.slots import (
     merge_slot_memory,
 )
 from src.agent.states.state import JobSearchState
-from src.core.config import settings
 from src.core.logger import get_logger
 
 logger = get_logger(__name__)
 
-_llm: ChatMistralAI | None = None
+_llm: BaseChatModel | None = None
 
 
 # Constants
@@ -245,15 +245,11 @@ Return ONLY valid JSON (no markdown, no extra text) with EXACTLY this top-level 
 
 
 # Functions
-def _get_llm() -> ChatMistralAI:
-    """Lazily initialise and cache the Mistral LLM singleton."""
+def _get_llm() -> BaseChatModel:
+    """Lazily initialise and cache the chat LLM singleton."""
     global _llm
     if _llm is None:
-        _llm = ChatMistralAI(
-            model="mistral-large-latest",
-            api_key=settings.mistral_api_key,
-            temperature=0,
-        )
+        _llm = build_chat_model(temperature=0)
     return _llm
 
 

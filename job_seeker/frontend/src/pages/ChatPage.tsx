@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "react-hot-toast";
+import { Plus } from "lucide-react";
+import { AppShell } from "@/components/AppShell";
 import { ChatArea } from "@/components/ChatArea";
 import { Spinner } from "@/components/common";
 import { Sidebar } from "@/components/Sidebar";
@@ -54,6 +56,7 @@ export function ChatPage() {
   const [loadedSessionId, setLoadedSessionId] = useState<string | null>(null);
   const [input, setInput] = useState("");
   const [isSending, setIsSending] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const ignoreInputChange = useRef(false);
   const skipNextHistoryFetch = useRef(false);
 
@@ -331,38 +334,69 @@ export function ChatPage() {
       getToken={getValidAccessToken}
       onUnauthorized={logout}
     >
-    <div className={`flex h-full w-full ${colors.page.shellBg} !p-4 md:p-4 gap-4 overflow-hidden font-sans`}>
-      <div
-        className={`w-[320px] shrink-0 ${colors.basic.bgWhite} rounded-[28px] border ${colors.neutral.border100} flex flex-col overflow-y-hidden overflow-x-visible`}
-        style={{ boxShadow: "rgba(0, 0, 0, 0.09) 0px 3px 12px" }}
-      >
+    <AppShell
+      menuOpen={menuOpen}
+      onMenuOpenChange={setMenuOpen}
+      headerAction={
+        <>
+          {!accessToken && (
+            <button
+              type="button"
+              onClick={() => setMenuOpen(true)}
+              className={`h-[44px] px-3 text-[14px] font-semibold cursor-pointer ${colors.primary.text}`}
+            >
+              Đăng nhập
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={handleNewChat}
+            aria-label="Đoạn chat mới"
+            className={`w-[44px] h-[44px] flex items-center justify-center cursor-pointer ${colors.neutral.text700}`}
+          >
+            <Plus className="w-[22px] h-[22px]" />
+          </button>
+        </>
+      }
+      sidebar={
         <Sidebar
           token={accessToken}
           user={user}
           sessions={sessions}
           currentSessionId={activeChatSessionId}
           loadingSessions={loadingSessions}
-          onLogin={handleLogin}
-          onLogout={handleLogout}
+          onLogin={(data) => {
+            setMenuOpen(false);
+            handleLogin(data);
+          }}
+          onLogout={() => {
+            setMenuOpen(false);
+            handleLogout();
+          }}
           onRefreshSessions={() => void fetchSessions()}
-          onSelectSession={(id) => void handleSelectSession(id)}
+          onSelectSession={(id) => {
+            setMenuOpen(false);
+            handleSelectSession(id);
+          }}
           onRenameSession={handleRenameSession}
           onDeleteSession={handleDeleteSession}
           onDeleteAllSessions={handleDeleteAllSessions}
-          onNewChat={handleNewChat}
+          onNewChat={() => {
+            setMenuOpen(false);
+            handleNewChat();
+          }}
         />
-      </div>
-      <div className={`flex-1 ${colors.basic.bgWhite} rounded-[28px] flex flex-col overflow-hidden`}>
-        <ChatArea
-          messages={messages}
-          sessionId={activeChatSessionId}
-          input={input}
-          isSending={isSending}
-          onInputChange={handleInputChange}
-          onSend={handleSend}
-        />
-      </div>
-    </div>
+      }
+    >
+      <ChatArea
+        messages={messages}
+        sessionId={activeChatSessionId}
+        input={input}
+        isSending={isSending}
+        onInputChange={handleInputChange}
+        onSend={handleSend}
+      />
+    </AppShell>
     </SavedJobsProvider>
   );
 }

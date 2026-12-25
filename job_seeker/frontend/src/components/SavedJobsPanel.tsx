@@ -142,7 +142,7 @@ export function SavedJobsPanel() {
   return (
     <div className="flex-1 flex flex-col min-h-0">
       {/* Filter tabs */}
-      <div className={`shrink-0 px-8 flex flex-wrap border-b ${colors.neutral.border100}`}>
+      <div className={`shrink-0 px-8 max-lg:px-2 flex flex-wrap max-lg:flex-nowrap max-lg:overflow-x-auto max-lg:overflow-y-hidden border-b ${colors.neutral.border100}`}>
         {filterTabs.map((tab) => {
           const active = filter === tab.key;
           return (
@@ -150,7 +150,7 @@ export function SavedJobsPanel() {
               key={tab.key}
               type="button"
               onClick={() => setFilter(tab.key)}
-              className={`-mb-px flex items-center gap-2 py-3 px-5 text-[13px] font-medium border-b-2 transition-colors cursor-pointer ${
+              className={`-mb-px shrink-0 flex items-center gap-2 py-3 px-5 text-[13px] font-medium border-b-2 transition-colors cursor-pointer ${
                 active
                   ? `${colors.primary.border} ${colors.primary.text}`
                   : `border-transparent ${colors.neutral.text600} ${colors.neutral.hoverText700}`
@@ -172,7 +172,7 @@ export function SavedJobsPanel() {
       </div>
 
       {/* List */}
-      <div className="flex-1 min-h-0 flex flex-col p-8">
+      <div className="flex-1 min-h-0 flex flex-col p-8 max-lg:p-3">
         {loading ? (
           <div className="flex items-center justify-center py-16">
             <Spinner size="md" colorVariant="muted" aria-label="Đang tải" />

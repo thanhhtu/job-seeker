@@ -10,6 +10,14 @@ import httpx
 T = TypeVar("T")
 
 
+def _status_code(exc: Exception) -> int | None:
+    """HTTP status of an LLM client error: httpx (Mistral) or openai SDK (OpenRouter)."""
+    if isinstance(exc, httpx.HTTPStatusError):
+        return exc.response.status_code
+    status = getattr(exc, "status_code", None)
+    return status if isinstance(status, int) else None
+
+
 async def ainvoke_with_retry(
     invoke_fn: Callable[[], Awaitable[T]],
     *,
@@ -26,8 +34,10 @@ async def ainvoke_with_retry(
     for attempt in range(1, max_retries + 1):
         try:
             return await invoke_fn()
-        except httpx.HTTPStatusError as exc:
-            status_code = exc.response.status_code
+        except Exception as exc:
+            status_code = _status_code(exc)
+            if status_code is None:
+                raise
             should_retry = status_code in retry_status_codes and attempt < max_retries
             if not should_retry:
                 raise

@@ -5,18 +5,18 @@ import random
 from typing import Any
 
 from langchain_core.messages import HumanMessage, SystemMessage
-from langchain_mistralai import ChatMistralAI
+from langchain_core.language_models.chat_models import BaseChatModel
 from pydantic import BaseModel, Field
 
+from src.agent.llm.factory import build_chat_model
 from src.agent.llm.retry import ainvoke_with_retry
 from src.agent.states.state import JobSearchState
-from src.core.config import settings
 from src.core.logger import get_logger
 from src.models.job_schema import Job
 
 logger = get_logger(__name__)
 
-_llm: ChatMistralAI | None = None
+_llm: BaseChatModel | None = None
 _structured_llm: Any | None = None
 
 # Context limits
@@ -63,14 +63,10 @@ class GenerateResult(BaseModel):
 
 
 # LLM singletons
-def _get_llm() -> ChatMistralAI:
+def _get_llm() -> BaseChatModel:
     global _llm
     if _llm is None:
-        _llm = ChatMistralAI(
-            model="mistral-large-latest",
-            api_key=settings.mistral_api_key,
-            temperature=0.2,
-        )
+        _llm = build_chat_model(temperature=0.2)
     return _llm
 
 

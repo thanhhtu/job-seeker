@@ -54,7 +54,7 @@ export function ChatArea({ messages, input, isSending, onInputChange, onSend }: 
 
   return (
     <main className={`flex flex-col h-full ${colors.basic.bgWhite} relative`}>
-      <div className="flex-1 overflow-y-auto px-4 py-6 md:px-8 pb-32">
+      <div className="flex-1 overflow-y-auto px-4 py-6 md:px-8 pb-32 max-lg:pb-4 [overflow-wrap:anywhere]">
         <div className="max-w-7xl mx-auto space-y-4">
           {messages.length === 0 && (
             <div className={`text-[15px] text-center ${colors.neutral.text400} mt-24`}>
@@ -70,8 +70,8 @@ export function ChatArea({ messages, input, isSending, onInputChange, onSend }: 
       </div>
 
       {/* Input bar */}
-      <div className="w-full px-6 absolute bottom-0 left-0 right-0">
-        <div className="max-w-5xl mx-auto pb-8">
+      <div className="w-full px-6 absolute bottom-0 left-0 right-0 max-lg:static max-lg:px-3">
+        <div className="max-w-5xl mx-auto pb-8 max-lg:pb-[max(12px,env(safe-area-inset-bottom))]">
           <form
             ref={formRef}
             onSubmit={handleSubmit}

@@ -1,4 +1,6 @@
-from pydantic import field_validator
+from typing import Literal
+
+from pydantic import AliasChoices, Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -8,8 +10,18 @@ class Settings(BaseSettings):
     # Database
     database_url: str
 
-    # Mistral LLM
-    mistral_api_key: str
+    # LLM (see src/agent/llm/factory.py)
+    llm_provider: Literal["auto", "mistral", "openrouter"] = "auto"
+    llm_model: str = ""
+    mistral_api_key: str = ""
+    openrouter_api_key: str = Field(
+        default="",
+        validation_alias=AliasChoices("openrouter_key", "openrouter_api_key"),
+    )
+    openrouter_base_url: str = "https://openrouter.ai/api/v1"
+    # Comma-separated; OpenRouter tries these in order when the main model fails
+    # (rate-limited, down). Empty string disables fallback.
+    llm_fallback_models: str = "nvidia/nemotron-3.5-super-vl:free,z-ai/glm-5.3:free"
 
     # Embedding (Ollama)
     ollama_base_url: str

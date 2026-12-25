@@ -7,7 +7,7 @@ import { colors } from "@/theme/colors";
 export default function App() {
   return (
     <BrowserRouter>
-      <div className={`flex h-screen w-full ${colors.page.shellBg} font-sans`}>
+      <div className={`flex h-dvh w-full ${colors.page.shellBg} font-sans`}>
         <Toaster
           position="top-right"
           toastOptions={{

@@ -247,7 +247,7 @@ function SessionRow({
       </span>
 
       {active && (
-        <div className={`absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-2.5 py-3 px-4 rounded-3xl ${colors.primary.lightBg}`}>
+        <div className={`absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-2.5 max-lg:gap-1 py-3 px-4 max-lg:py-1 max-lg:px-2 rounded-3xl ${colors.primary.lightBg}`}>
           <button
             type="button"
             onClick={(e) => {
@@ -255,7 +255,7 @@ function SessionRow({
               onEdit();
             }}
             aria-label="Rename session"
-            className={`p-0.5 rounded-full transition-colors cursor-pointer ${colors.action.icon} ${colors.action.hoverEdit}`}
+            className={`p-0.5 max-lg:p-2 rounded-full transition-colors cursor-pointer ${colors.action.icon} ${colors.action.hoverEdit}`}
           >
             <PencilLine className="w-5 h-5" />
           </button>
@@ -267,7 +267,7 @@ function SessionRow({
               onDelete();
             }}
             aria-label="Delete session"
-            className={`p-0.5 rounded-full transition-colors cursor-pointer ${colors.action.icon} ${colors.action.hoverDelete}`}
+            className={`p-0.5 max-lg:p-2 rounded-full transition-colors cursor-pointer ${colors.action.icon} ${colors.action.hoverDelete}`}
           >
             <Trash className="w-5 h-5" />
           </button>

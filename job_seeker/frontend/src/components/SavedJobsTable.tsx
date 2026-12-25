@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  ArrowDown,
+  ArrowUp,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -48,6 +50,14 @@ function formatSalary(job: SavedJob): string {
 
 type SortKey = "title" | "company" | "saved_at" | "salary" | "status";
 type SortDir = "asc" | "desc";
+
+const SORT_LABELS: Record<SortKey, string> = {
+  saved_at: "Ngày lưu",
+  title: "Công việc",
+  company: "Công ty",
+  salary: "Mức lương",
+  status: "Trạng thái",
+};
 
 function salaryValue(job: SavedJob): number {
   return job.salary_min ?? job.salary_max ?? -1;
@@ -152,7 +162,7 @@ function StatusDropdown({
         type="button"
         disabled={busy}
         onClick={toggle}
-        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-semibold transition-opacity disabled:opacity-50 cursor-pointer ${STATUS_PILL[value]}`}
+        className={`inline-flex items-center gap-1.5 px-3 py-1 max-lg:py-2.5 rounded-full text-[12px] font-semibold transition-opacity disabled:opacity-50 cursor-pointer ${STATUS_PILL[value]}`}
       >
         {STATUS_LABELS[value]}
         <ChevronDown className="w-3.5 h-3.5" />
@@ -160,7 +170,7 @@ function StatusDropdown({
 
       {open && (
         <div
-          className={`absolute right-0 z-20 w-40 rounded-xl border ${colors.neutral.border200} ${colors.basic.bgWhite} py-1 shadow-lg ${
+          className={`absolute right-0 max-lg:right-auto max-lg:left-0 z-20 w-40 rounded-xl border ${colors.neutral.border200} ${colors.basic.bgWhite} py-1 shadow-lg ${
             dropUp ? "bottom-full mb-1.5" : "mt-1.5"
           }`}
         >
@@ -234,12 +244,12 @@ function NotePopover({
         onClick={toggle}
         aria-label={hasNote ? "Xem/Sửa ghi chú" : "Thêm ghi chú"}
         title={hasNote ? "Xem/Sửa ghi chú" : "Thêm ghi chú"}
-        className={`p-1.5 rounded-full transition-colors cursor-pointer ${
+        className={`p-1.5 max-lg:p-[11px] rounded-full transition-colors cursor-pointer ${
           hasNote ? colors.primary.text : colors.action.icon
         } ${colors.primary.hoverText}`}
       >
         <StickyNote className="w-6 h-6" />
-        {hasNote && <span className={`absolute top-1 right-1 w-1.5 h-1.5 rounded-full ${colors.primary.bgSolid}`} />}
+        {hasNote && <span className={`absolute top-1 right-1 max-lg:top-[10px] max-lg:right-[10px] w-1.5 h-1.5 rounded-full ${colors.primary.bgSolid}`} />}
       </button>
 
       {open && (
@@ -286,6 +296,51 @@ function NotePopover({
   );
 }
 
+/* ----------------------------- Row actions ----------------------------- */
+function JobActions({
+  job,
+  busy,
+  onSaveNote,
+  onRemove,
+}: {
+  job: SavedJob;
+  busy: boolean;
+  onSaveNote: (jobId: string, note: string) => void;
+  onRemove: (jobId: string) => void;
+}) {
+  return (
+    <div className="inline-flex items-center gap-2">
+      <NotePopover
+        note={job.note}
+        busy={busy}
+        onSave={(note) => onSaveNote(job.job_id, note)}
+      />
+      {job.url && (
+        <a
+          href={job.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Xem chi tiết"
+          title="Xem chi tiết"
+          className={`p-1.5 max-lg:p-[11px] rounded-full transition-colors ${colors.action.icon} ${colors.primary.hoverText}`}
+        >
+          <ExternalLink className="w-6 h-6" />
+        </a>
+      )}
+      <button
+        type="button"
+        onClick={() => onRemove(job.job_id)}
+        disabled={busy}
+        aria-label="Bỏ lưu"
+        title="Bỏ lưu"
+        className={`p-1.5 max-lg:p-[11px] rounded-full transition-colors cursor-pointer disabled:opacity-50 ${colors.action.icon} ${colors.action.hoverDelete}`}
+      >
+        <Trash2 className="w-6 h-6" />
+      </button>
+    </div>
+  );
+}
+
 /* ----------------------------- Table ----------------------------- */
 const PAGE_SIZE = 10;
 
@@ -303,6 +358,7 @@ export function SavedJobsTable({ jobs, busyId, onChangeStatus, onSaveNote, onRem
   const [page, setPage] = useState(1);
 
   const wrapRef = useRef<HTMLDivElement>(null);
+  const cardsRef = useRef<HTMLDivElement>(null);
   const pageSize = PAGE_SIZE;
 
   const handleSort = (key: SortKey) => {
@@ -325,6 +381,10 @@ export function SavedJobsTable({ jobs, busyId, onChangeStatus, onSaveNote, onRem
     setPage((p) => Math.min(p, totalPages));
   }, [totalPages]);
 
+  useEffect(() => {
+    cardsRef.current?.scrollTo({ top: 0 });
+  }, [page]);
+
   const pageJobs = useMemo(
     () => sortedJobs.slice((page - 1) * pageSize, page * pageSize),
     [sortedJobs, page, pageSize]
@@ -335,7 +395,59 @@ export function SavedJobsTable({ jobs, busyId, onChangeStatus, onSaveNote, onRem
 
   return (
     <div ref={wrapRef} className={`flex flex-col h-full border rounded-xl overflow-hidden ${colors.neutral.border200}`}>
-      <div className="flex-1 overflow-x-auto">
+      {/* Cards (below 1024px) */}
+      <div className={`lg:hidden shrink-0 flex items-center gap-2 px-3 py-2 border-b ${colors.neutral.border100}`}>
+        <select
+          aria-label="Sắp xếp theo"
+          value={sortKey}
+          onChange={(e) => handleSort(e.target.value as SortKey)}
+          className={`flex-1 min-w-0 h-[44px] ${colors.basic.bgTransparent} ${colors.neutral.text700}`}
+        >
+          {(Object.keys(SORT_LABELS) as SortKey[]).map((key) => (
+            <option key={key} value={key}>
+              Sắp xếp: {SORT_LABELS[key]}
+            </option>
+          ))}
+        </select>
+        <button
+          type="button"
+          onClick={() => handleSort(sortKey)}
+          aria-label={sortDir === "asc" ? "Đang tăng dần, đổi sang giảm dần" : "Đang giảm dần, đổi sang tăng dần"}
+          className={`w-[44px] h-[44px] flex items-center justify-center cursor-pointer ${colors.action.icon}`}
+        >
+          {sortDir === "asc" ? <ArrowUp className="w-6 h-6" /> : <ArrowDown className="w-6 h-6" />}
+        </button>
+      </div>
+      <div ref={cardsRef} className="lg:hidden flex-1 min-h-0 overflow-y-auto">
+        {pageJobs.map((job) => (
+          <article key={job.job_id} className={`px-4 py-4 border-b ${colors.neutral.border100} text-[13px] ${colors.neutral.text600}`}>
+            <h3 className={`text-[15px] font-semibold ${colors.neutral.text900} line-clamp-2`}>{job.title}</h3>
+            <p className="mt-1">{job.company_name}</p>
+            <p className="mt-1">
+              {[job.locations.join(", "), formatJobType(job.work_mode), formatDate(job.created_at)]
+                .filter((v) => v && v !== "—")
+                .join(" · ")}
+            </p>
+            <p className={`mt-1 font-medium ${colors.status.success}`}>{formatSalary(job)}</p>
+            <div className="mt-1 flex items-center justify-between">
+              <StatusDropdown
+                value={job.status}
+                busy={busyId === job.job_id}
+                onChange={(s) => onChangeStatus(job.job_id, s)}
+              />
+              <JobActions
+                job={job}
+                busy={busyId === job.job_id}
+                onSaveNote={onSaveNote}
+                onRemove={onRemove}
+              />
+            </div>
+          </article>
+        ))}
+      </div>
+
+      {/* Table (1024px and up) */}
+      <div className="max-lg:hidden flex-1 overflow-x-auto">
         <table className="w-full border-collapse text-left">
           <thead>
             <tr className={`${colors.neutral.bg50} text-[12px] font-semibold ${colors.neutral.text500}`}>
@@ -397,35 +509,12 @@ export function SavedJobsTable({ jobs, busyId, onChangeStatus, onSaveNote, onRem
                   />
                 </td>
                 <td className="px-5 py-4 text-right whitespace-nowrap">
-                  <div className="inline-flex items-center gap-2">
-                    <NotePopover
-                      note={job.note}
-                      busy={busyId === job.job_id}
-                      onSave={(note) => onSaveNote(job.job_id, note)}
-                    />
-                    {job.url && (
-                      <a
-                        href={job.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label="Xem chi tiết"
-                        title="Xem chi tiết"
-                        className={`p-1.5 rounded-full transition-colors ${colors.action.icon} ${colors.primary.hoverText}`}
-                      >
-                        <ExternalLink className="w-6 h-6" />
-                      </a>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => onRemove(job.job_id)}
-                      disabled={busyId === job.job_id}
-                      aria-label="Bỏ lưu"
-                      title="Bỏ lưu"
-                      className={`p-1.5 rounded-full transition-colors cursor-pointer disabled:opacity-50 ${colors.action.icon} ${colors.action.hoverDelete}`}
-                    >
-                      <Trash2 className="w-6 h-6" />
-                    </button>
-                  </div>
+                  <JobActions
+                    job={job}
+                    busy={busyId === job.job_id}
+                    onSaveNote={onSaveNote}
+                    onRemove={onRemove}
+                  />
                 </td>
               </tr>
             ))}

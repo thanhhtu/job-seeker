@@ -17,7 +17,7 @@ export function CopyButton({ copied, onCopy }: { copied: boolean; onCopy: () => 
     <button
       type="button"
       onClick={onCopy}
-      className={`p-1 mt-1 rounded-md opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer ${colors.neutral.hoverBg50}`}
+      className={`p-1 mt-1 rounded-md opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity cursor-pointer ${colors.neutral.hoverBg50}`}
       title="Sao chép"
     >
       {copied ? (
